@@ -5,12 +5,17 @@ A plain Markdown daily log, kept in `daily-log.md`. A GitHub Actions workflow ad
 ## What it contains
 
 - `daily-log.md` — the log. It starts with `# Daily Log`, followed by one line per entry in the format `- YYYY-MM-DD Daily log entry N`, for example `- 2026-11-12 Daily log entry 1`.
+- `DAILY_LOG.md` — a separate, short log of manual daily check-ins. It is not updated by the workflow; its entries so far are two check-ins dated 2026-11-24.
 - `.github/workflows/daily-log.yml` — the automation that adds entries.
 - `LICENSE` — MIT License.
 
 ## How it works
 
 The `Daily Log` workflow runs every day at 17:00 UTC. It takes the date in the `Asia/Yangon` timezone and writes entries 1 through 10 for every day from the first entry through today that does not have them yet — each as a separate commit, with messages such as `Daily log 2026-11-12 entry 1` — then pushes to `main`. Days the scheduled run missed (for example when it is delayed past midnight) are backfilled on the next run, in chronological order. If every day through today already has entries, the run does nothing.
+
+## Why ten entries a day
+
+Each entry is its own commit, so a complete day adds ten commits. The workflow file notes the idea behind that: 10 commits a day makes a darker square on the contribution graph, so the daily log also keeps the habit visible.
 
 ## How to use it
 
