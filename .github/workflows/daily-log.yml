@@ -44,7 +44,7 @@ jobs:
             # and 2026-11-16 had no entries for this reason; both have since
             # been backfilled). Missed days are inserted in chronological
             # order so the log stays sorted.
-            FIRST=$(grep -oE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry' daily-log.md | head -1 | awk '{print $2}')
+            FIRST=$(grep -m 1 -oE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry' daily-log.md | awk '{print $2}')
             D=$FIRST
             while [ "$D" != "$TODAY" ]; do
               D=$(date -u -d "$D + 1 day" '+%Y-%m-%d')
