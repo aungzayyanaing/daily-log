@@ -5,11 +5,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: daily-log
+    cancel-in-progress: false
 jobs:
   log:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main        
       - run: |
           git config user.name "aungzayyanaing"
           git config user.email "aungzayyanaing2@gmail.com"
