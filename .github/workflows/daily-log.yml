@@ -5,9 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: daily-log
-    cancel-in-progress: false
+concurrency: daily-log
 jobs:
   log:
     runs-on: ubuntu-latest
