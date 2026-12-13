@@ -4,7 +4,7 @@ A plain Markdown daily log, kept in `daily-log.md`. A GitHub Actions workflow ad
 
 ## What it contains
 
-- `daily-log.md` — the log. It starts with `# Daily Log`, followed by one line per entry in the format `- YYYY-MM-DD Daily log entry N`, for example `- 2026-11-12 Daily log entry 1`. Three early lines predate that format: unnumbered lines dated 2026-10-25 and 2026-10-26, and a `- 2026-10-27` manual web test entry line.
+- `daily-log.md` — the log. It starts with `# Daily Log`, followed by one line per entry in the format `- YYYY-MM-DD Daily log entry N`, for example `- 2026-11-12 Daily log entry 1`. Three early lines predate that format: unnumbered lines dated 2026-10-25 and 2026-10-26, and a `- 2026-10-27 manual web test entry` line.
 - `DAILY_LOG.md` — a separate, short log of manual daily check-ins. It is not updated by the workflow; its entries so far are two check-ins dated 2026-11-24.
 - `.github/workflows/daily-log.yml` — the automation that adds entries.
 - `LICENSE` — MIT License.
