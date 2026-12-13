@@ -62,4 +62,14 @@ jobs:
               fi
             done
           fi
+          # concurrency only serializes workflow runs: a merge or push to
+          # main while this run commits makes a plain git push fail as
+          # non-fast-forward, discarding this run's entries until the
+          # next run. Rebase onto the new main and retry instead.
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase origin main
+          done
           git push
