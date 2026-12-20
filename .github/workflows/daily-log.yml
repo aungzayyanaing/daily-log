@@ -12,10 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main        
+          ref: main
       - run: |
           git config user.name "aungzayyanaing"
           git config user.email "aungzayyanaing2@gmail.com"
+          # A hand-edited log may not end in a newline; without one, the next
+          # entry would be glued onto the last line instead of starting its own.
+          if [ -s daily-log.md ] && [ -n "$(tail -c 1 daily-log.md)" ]; then echo >> daily-log.md; fi
           # Asia/Rangoon is a retired tzdata alias: since 2026-11-08 it no
           # longer resolves on the runner and `date` silently falls back to
           # UTC, so entries were dated a day early. Asia/Yangon is the
