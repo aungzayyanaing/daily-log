@@ -46,7 +46,7 @@ jobs:
             # order so the log stays sorted.
             FIRST=$(grep -m 1 -oE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry' daily-log.md | awk '{print $2}')
             D=$FIRST
-            while [ "$D" != "$TODAY" ]; do
+            while [ "$D" \< "$TODAY" ]; do
               D=$(date -u -d "$D + 1 day" '+%Y-%m-%d')
               if ! grep -q "^- $D Daily log entry" daily-log.md; then
                 if [ "$D" = "$TODAY" ]; then
