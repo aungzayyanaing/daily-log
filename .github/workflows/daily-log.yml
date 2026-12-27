@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: daily-log
+concurrency: daily-log-${{ github.ref }}
 jobs:
   log:
     runs-on: ubuntu-latest
