@@ -42,15 +42,15 @@ jobs:
           # Complete a partially logged day: the sweep below only adds a day
           # that has no entries at all, so a day left with e.g. entries 1-3
           # (hand edit, conflict resolution) would stay short of ten forever.
-          # Insert each missing number in numeric order, one commit each.
+          # Insert each missing number in numeric order, one commit each. Trailing whitespace/CRLF is tolerated below so entries are not duplicated.
           top_up_day() {
             grep -q "^- $1 Daily log entry [0-9]" daily-log.md || return 0
             for i in $(seq 1 10); do
-              if grep -q "^- $1 Daily log entry $i\$" daily-log.md; then continue; fi
+              if grep -q "^- $1 Daily log entry $i[[:space:]]*\$" daily-log.md; then continue; fi
               pos=""
               j=$((i - 1))
               while [ "$j" -ge 1 ]; do
-                pos=$(grep -n "^- $1 Daily log entry $j\$" daily-log.md | tail -1 | cut -d: -f1 || true)
+                pos=$(grep -n "^- $1 Daily log entry $j[[:space:]]*\$" daily-log.md | tail -1 | cut -d: -f1 || true)
                 if [ -n "$pos" ]; then break; fi
                 j=$((j - 1))
               done
