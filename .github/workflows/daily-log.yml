@@ -39,7 +39,7 @@ jobs:
             git add daily-log.md
             git commit -m "Daily log $1 entry $3"
           }
-          generate_entries() { if [ -s daily-log.md ] && [ -n "$(tail -c 1 daily-log.md)" ]; then echo >> daily-log.md; fi; if ! grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md; then
+          generate_entries() { if [ ! -s daily-log.md ]; then echo '# Daily Log' > daily-log.md; echo >> daily-log.md; fi if [ -s daily-log.md ] && [ -n "$(tail -c 1 daily-log.md)" ]; then echo >> daily-log.md; fi; if ! grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md; then
             # Fresh log with no entries yet: just write today.
             for i in $(seq 1 10); do add_entry "$TODAY" "$i"; done
           else
