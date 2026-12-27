@@ -39,7 +39,7 @@ jobs:
             git add daily-log.md
             git commit -m "Daily log $1 entry $3"
           }
-          if ! grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md; then
+          generate_entries() { if [ -s daily-log.md ] && [ -n "$(tail -c 1 daily-log.md)" ]; then echo >> daily-log.md; fi; if ! grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md; then
             # Fresh log with no entries yet: just write today.
             for i in $(seq 1 10); do add_entry "$TODAY" "$i"; done
           else
@@ -67,14 +67,14 @@ jobs:
               fi
             done
           fi
-          # concurrency only serializes workflow runs: a merge or push to
+          }; generate_entries # concurrency only serializes workflow runs: a merge or push to
           # main while this run commits makes a plain git push fail as
           # non-fast-forward, discarding this run's entries until the
-          # next run. Rebase onto the new main and retry instead.
+          # next run. Regenerate on the new main instead of rebasing, which conflicts if that merge touched daily-log.md.
           for attempt in 1 2 3; do
             if git push; then
               exit 0
             fi
-            git pull --rebase origin main
+            if git fetch origin main; then git reset --hard FETCH_HEAD; generate_entries; fi
           done
           git push
