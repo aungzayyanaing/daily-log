@@ -39,6 +39,28 @@ jobs:
             git add daily-log.md
             git commit -m "Daily log $1 entry $3"
           }
+          # Complete a partially logged day: the sweep below only adds a day
+          # that has no entries at all, so a day left with e.g. entries 1-3
+          # (hand edit, conflict resolution) would stay short of ten forever.
+          # Insert each missing number in numeric order, one commit each.
+          top_up_day() {
+            grep -q "^- $1 Daily log entry [0-9]" daily-log.md || return 0
+            for i in $(seq 1 10); do
+              if grep -q "^- $1 Daily log entry $i\$" daily-log.md; then continue; fi
+              pos=""
+              j=$((i - 1))
+              while [ "$j" -ge 1 ]; do
+                pos=$(grep -n "^- $1 Daily log entry $j\$" daily-log.md | tail -1 | cut -d: -f1 || true)
+                if [ -n "$pos" ]; then break; fi
+                j=$((j - 1))
+              done
+              if [ -z "$pos" ]; then
+                pos=$(grep -n "^- $1 Daily log entry [0-9]" daily-log.md | head -1 | cut -d: -f1)
+                pos=$((pos - 1))
+              fi
+              insert_entry "$1" "$pos" "$i"
+            done
+          }
           generate_entries() { if [ ! -s daily-log.md ]; then echo '# Daily Log' > daily-log.md; echo >> daily-log.md; fi; if [ -s daily-log.md ] && [ -n "$(tail -c 1 daily-log.md)" ]; then echo >> daily-log.md; fi; if ! grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md; then
             # Fresh log with no entries yet: just write today.
             for i in $(seq 1 10); do add_entry "$TODAY" "$i"; done
@@ -50,10 +72,15 @@ jobs:
             # been backfilled). Missed days are inserted in chronological
             # order so the log stays sorted.
             FIRST=$(for candidate in $(grep -oE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} Daily log entry [0-9]' daily-log.md | awk '{print $2}'); do if [ "$(date -u -d "$candidate" '+%Y-%m-%d' 2>/dev/null)" = "$candidate" ] && [ ! "$candidate" \> "$TODAY" ]; then echo "$candidate"; fi; done | sort | head -n 1); if [ -z "$FIRST" ]; then FIRST=$(date -u -d "$TODAY - 1 day" '+%Y-%m-%d'); fi # skip invalid calendar dates (e.g. 2026-13-01): date arithmetic on one would fail or skip days and brick every run; start from the earliest valid entry not after today, so a future-dated or out-of-order first entry cannot make the sweep skip today (or earlier gaps) and silently stall the log; no such entry means write today only
+            # The sweep starts after FIRST, so complete that day here too
+            # (a no-op when FIRST is the yesterday fallback above).
+            top_up_day "$FIRST"
             D=$FIRST
             while [ "$D" \< "$TODAY" ]; do
               D=$(date -u -d "$D + 1 day" '+%Y-%m-%d')
-              if ! grep -q "^- $D Daily log entry [0-9]" daily-log.md; then
+              if grep -q "^- $D Daily log entry [0-9]" daily-log.md; then
+                top_up_day "$D"
+              else
                 if [ "$D" = "$TODAY" ] && ! grep -q "^- $(date -u -d "$D - 1 day" '+%Y-%m-%d') Daily log entry [0-9]" daily-log.md; then
                   for i in $(seq 1 10); do pos=$(awk -v d="$D" '/^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] Daily log entry [0-9]/ && substr($0, 3, 10) > d { print NR - 1; exit }' daily-log.md); if [ -n "$pos" ]; then insert_entry "$D" "$pos" "$i"; else add_entry "$D" "$i"; fi; done # no yesterday to anchor on (e.g. only future-dated entries): insert before the first future entry so the log stays chronological; append when there is none
                 else
