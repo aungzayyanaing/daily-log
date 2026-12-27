@@ -55,7 +55,7 @@ jobs:
               D=$(date -u -d "$D + 1 day" '+%Y-%m-%d')
               if ! grep -q "^- $D Daily log entry [0-9]" daily-log.md; then
                 if [ "$D" = "$TODAY" ] && ! grep -q "^- $(date -u -d "$D - 1 day" '+%Y-%m-%d') Daily log entry [0-9]" daily-log.md; then
-                  for i in $(seq 1 10); do add_entry "$D" "$i"; done
+                  for i in $(seq 1 10); do pos=$(awk -v d="$D" '/^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] Daily log entry [0-9]/ && substr($0, 3, 10) > d { print NR - 1; exit }' daily-log.md); if [ -n "$pos" ]; then insert_entry "$D" "$pos" "$i"; else add_entry "$D" "$i"; fi; done # no yesterday to anchor on (e.g. only future-dated entries): insert before the first future entry so the log stays chronological; append when there is none
                 else
                   PREV=$(date -u -d "$D - 1 day" '+%Y-%m-%d')
                   pos=$(grep -n "^- $PREV Daily log entry [0-9]" daily-log.md | tail -1 | cut -d: -f1)
